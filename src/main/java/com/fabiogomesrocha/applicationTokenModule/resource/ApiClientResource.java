@@ -14,12 +14,15 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import java.util.List;
 
 @Path("/app/clients")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Tag(name = "API Clients", description = "Gerenciamento de clientes e tokens de API")
 public class ApiClientResource {
 
     @Inject ApiTokenService service;
@@ -27,6 +30,7 @@ public class ApiClientResource {
 
     @POST
     @RolesAllowed({"USER","ADMIN"})
+    @Operation(summary = "Criar Cliente API", description = "Cria um novo cliente para acesso à API.")
     public Response createClient(CreateClientRequest req) {
         var user = currentUser.requireUser();
         ApiClient c = service.createClient(req.name(), user.id, user.tenantId);
@@ -36,6 +40,7 @@ public class ApiClientResource {
     @POST
     @Path("/{clientId}/tokens")
     @RolesAllowed({"USER","ADMIN"})
+    @Operation(summary = "Criar Token de API", description = "Gera um novo token para um cliente específico.")
     public Response createToken(@PathParam("clientId") long clientId, CreateTokenRequest req) {
         var user = currentUser.requireUser();
         String raw = service.createToken(user.tenantId, user.id, clientId, req.scopes(), req.expiresAt());
@@ -46,6 +51,7 @@ public class ApiClientResource {
     @Path("/{clientId}/tokens")
     @RolesAllowed({"USER","ADMIN"})
     @Transactional
+    @Operation(summary = "Listar Tokens", description = "Lista todos os tokens associados a um cliente.")
     public List<TokenInfo> listTokens(@PathParam("clientId") long clientId) {
         var user = currentUser.requireUser();
 
@@ -60,6 +66,7 @@ public class ApiClientResource {
     @POST
     @Path("/{clientId}/tokens/{tokenId}/revoke")
     @RolesAllowed({"USER","ADMIN"})
+    @Operation(summary = "Revogar Token", description = "Revoga (invalida) um token específico.")
     public Response revoke(@PathParam("clientId") long clientId, @PathParam("tokenId") long tokenId) {
         var user = currentUser.requireUser();
         service.revokeToken(user.tenantId, user.id, clientId, tokenId);
@@ -69,6 +76,7 @@ public class ApiClientResource {
     @POST
     @Path("/{clientId}/tokens/{tokenId}/rotate")
     @RolesAllowed({"USER","ADMIN"})
+    @Operation(summary = "Rotacionar Token", description = "Revoga o token atual e gera um novo.")
     public Response rotate(@PathParam("clientId") long clientId, @PathParam("tokenId") long tokenId,
                            CreateTokenRequest req) {
         var user = currentUser.requireUser();

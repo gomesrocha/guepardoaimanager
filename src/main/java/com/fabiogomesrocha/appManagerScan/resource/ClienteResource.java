@@ -11,6 +11,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.eclipse.microprofile.openapi.annotations.Operation;
 
 import java.time.Instant;
 import java.util.List;
@@ -25,12 +26,14 @@ public class ClienteResource {
     JsonWebToken jwt;
 
     @GET
+    @Operation(summary = "Listar todos os clientes", description = "Retorna uma lista de todos os clientes cadastrados.")
     public List<Cliente> list() {
         return Cliente.listAll();
     }
 
     @GET
     @Path("/{id}")
+    @Operation(summary = "Buscar cliente por ID", description = "Retorna um cliente específico pelo seu ID.")
     @RolesAllowed({"USER", "ADMIN"})
     public Cliente get(@PathParam("id") Long id) {
         Cliente entity = Cliente.findById(id);
@@ -41,6 +44,7 @@ public class ClienteResource {
     // opcional: busca simples por email
     @GET
     @Path("/by-email/{email}")
+    @Operation(summary = "Buscar cliente por Email", description = "Retorna um cliente específico pelo seu email.")
     @RolesAllowed({"USER", "ADMIN"})
     public Cliente getByEmail(@PathParam("email") String email) {
         Cliente entity = Cliente.find("email", email).firstResult();
@@ -50,6 +54,7 @@ public class ClienteResource {
 
     @POST
     @Transactional
+    @Operation(summary = "Criar novo cliente", description = "Cria um novo cliente no sistema.")
     @RolesAllowed({"ADMIN"})
     public Response create(@Valid Cliente req) {
         // campos controlados pelo backend
@@ -65,6 +70,7 @@ public class ClienteResource {
     @PUT
     @Path("/{id}")
     @Transactional
+    @Operation(summary = "Atualizar cliente", description = "Atualiza os dados de um cliente existente.")
     @RolesAllowed({"ADMIN"})
     public Cliente update(@PathParam("id") Long id, @Valid Cliente req) {
         Cliente entity = Cliente.findById(id);
@@ -91,15 +97,18 @@ public class ClienteResource {
     @DELETE
     @Path("/{id}")
     @Transactional
+    @Operation(summary = "Deletar cliente", description = "Remove um cliente do sistema.")
     @RolesAllowed({"ADMIN"})
     public Response delete(@PathParam("id") Long id) {
         boolean deleted = Cliente.deleteById(id);
         if (!deleted) throw new NotFoundException("Cliente não encontrado: " + id);
         return Response.noContent().build();
     }
+
     @PATCH
     @Path("/{id}/creditos")
     @Transactional
+    @Operation(summary = "Adicionar créditos", description = "Adiciona créditos a um cliente existente.")
     @RolesAllowed({"ADMIN"})
     public Cliente addCreditos(@PathParam("id") Long id, @Valid CreditoUpdateRequest req) {
         Cliente entity = Cliente.findById(id);
